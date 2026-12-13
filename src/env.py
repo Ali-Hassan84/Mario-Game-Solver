@@ -2,6 +2,9 @@
 @author: Viet Nguyen <nhviet1009@gmail.com>
 """
 
+# Gym 0.23 imports distutils directly, which Python 3.12 no longer provides.
+import setuptools  # noqa: F401
+
 import gym_super_mario_bros
 from gym.spaces import Box
 from gym import Wrapper
@@ -51,6 +54,20 @@ def process_frame(frame):
         return frame
     else:
         return np.zeros((1, 84, 84))
+
+
+def window_event(window_name):
+    try:
+        key = cv2.waitKey(1) & 0xFF
+        visible = cv2.getWindowProperty(window_name, cv2.WND_PROP_VISIBLE)
+    except cv2.error:
+        return 255, True
+    return key, key in (27, ord("q"), ord("Q")) or visible < 1
+
+
+def window_close_requested(window_name):
+    _, close_requested = window_event(window_name)
+    return close_requested
 
 
 class CustomReward(Wrapper):
@@ -142,11 +159,10 @@ class CustomSkipFrame(Wrapper):
             frame = cv2.cvtColor(screen, cv2.COLOR_RGB2BGR)
             frame = cv2.resize(frame, None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST)
             cv2.imshow("Super Mario Bros", frame)
-            cv2.waitKey(1)
 
 
 def create_train_env(world, stage, actions, output_path=None, render_mode=None):
-    env = gym_super_mario_bros.make("SuperMarioBros-{}-{}-v0".format(world, stage), render_mode=render_mode)
+    env = gym_super_mario_bros.make("SuperMarioBros-{}-{}-v0".format(world, stage))
     if output_path:
         monitor = Monitor(256, 240, output_path)
     else:
