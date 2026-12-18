@@ -1,0 +1,122 @@
+# ==========================================
+# 1. SECRETS & ENVIRONMENT VARIABLES
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+secrets.json
+credentials.json
+
+# ==========================================
+# 2. OPERATING SYSTEMS
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.fuse_hidden*
+.Trash-*
+
+# ==========================================
+# 3. IDEs, EDITORS & AI ASSISTANTS
+# ==========================================
+# VS Code / Cursor / Antigravity
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.cursor/
+.claude/
+
+# JetBrains (PyCharm, WebStorm, etc.)
+.idea/
+*.iml
+
+# Vim / Sublime / Swap files
+*.swp
+*.swo
+*.swn
+*.sublime-workspace
+
+# ==========================================
+# 4. PYTHON
+# ==========================================
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+.venv*/
+venv*/
+
+# Byte-compiled / Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Packaging & Distribution
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+*.egg
+MANIFEST
+wheels/
+
+# Testing, Linting & Type Checking
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# 5. NODE.JS & WEB
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+.next/
+.nuxt/
+out/
+.cache/
+
+# ==========================================
+# 6. DATABASES, LOGS & TEMP FILES
+# ==========================================
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak

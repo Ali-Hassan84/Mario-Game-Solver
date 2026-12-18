@@ -3,7 +3,7 @@
 """
 
 import torch
-from src.env import create_train_env
+from src.env import create_train_env, window_close_requested
 from src.model import PPO
 import torch.nn.functional as F
 from collections import deque
@@ -45,6 +45,9 @@ def eval(opt, global_model, num_states, num_actions):
         #                "{}/ppo_super_mario_bros_{}_{}_{}".format(opt.saved_path, opt.world, opt.stage, curr_step))
 
         env.render()
+        if window_close_requested("Super Mario Bros"):
+            env.close()
+            break
         actions.append(action)
         if curr_step > opt.num_global_steps or actions.count(actions[0]) == actions.maxlen:
             done = True

@@ -59,6 +59,37 @@ With my code, you can:
 
 **Note**: If you got stuck at any level, try training again with different **learning rates**. You could conquer 31/32 levels like what I did, by changing only **learning rate**. Normally I set **learning rate** as **1e-3**, **1e-4** or **1e-5**. However, there are some difficult levels, including level **1-3**, in which I finally trained successfully with **learning rate** of **7e-5** after failed for 70 times.
 
+## GUI and custom level editor
+
+Activate the project virtual environment and launch the GUI:
+
+```bash
+source .venv/bin/activate
+python gui.py
+```
+
+The **Existing Levels** tab starts `test.py` or `train.py` with the selected world, stage, action type, model folder, and learning rate. The **Custom Level Editor** tab provides a 32 x 15 tile grid. Select a tile from the palette, paint the grid, then save a JSON level.
+
+The editor has an **Autosave** toggle, enabled by default. When enabled, edits are saved to the selected level path after a short pause, and **Run Agent** or **Train Custom** immediately saves the latest grid. Turn Autosave off to require an explicit **Save** action before running; unsaved changes are rejected in that mode.
+
+The **Train Custom** button shows a determinate progress bar with elapsed time and estimated remaining time. The selected training-step count determines the target; each completed PPO rollout updates the bar.
+
+To test a custom level, select the level and model file and click **Run Agent**. The control dropdown supports:
+
+- `agent`: use the selected trained PPO model
+- `right`: continuously move right
+- `manual`: use `A`/`D` or arrow keys to move, `W`, `J`, or Space to jump
+
+The custom runner uses real Mario ROM sprite crops for Mario, ground, blocks, and pipes. It uses a lightweight platformer simulation and produces `output/custom_level.mp4` by default. It does not modify the original Super Mario Bros ROM.
+
+Custom levels use an exact 32-column by 15-row tile grid. Each JSON entry is one 16×16 tile. `start` marks the player position and is not drawn as a second sprite; `goal` marks the completion column. Collision uses the full player/tile rectangle, so every visible solid tile has matching collision.
+
+The original 1-1 model is trained for the original 1-1 screen and physics, so it is not a general-purpose custom-level solver. To train a model for the selected custom level, click **Train Custom**. It initializes from the 1-1 model and saves a separate model to `custom_models/ppo_custom`. The default training run is 100,000 steps; use a smaller step count for an initial test.
+
+Custom models are paired with the exact JSON level used for training. If the level is edited, the GUI's **Train Custom** button initializes a fresh model from the base model and creates a new level/model pairing. The runner refuses to use a model whose level fingerprint does not match the selected JSON, preventing an old policy from silently stopping on a changed level.
+
+Simulation windows can be closed midway by clicking the window's close button or pressing `Q` or `Esc`.
+
 ## Docker
 
 For being convenient, I provide Dockerfile which could be used for running training as well as test phases
