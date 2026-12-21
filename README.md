@@ -1,12 +1,60 @@
-# [PYTORCH] Proximal Policy Optimization (PPO) for playing Super Mario Bros
+# Mario Game Solver
 
-## Introduction
+This project uses PyTorch and Proximal Policy Optimization (PPO) to learn controller actions from recent game frames. It includes an NES emulator for the original levels and a separate tile editor with a small platform simulator.
 
-Here is my python source code for training an agent to play super mario bros. By using Proximal Policy Optimization (PPO) algorithm introduced in the paper **Proximal Policy Optimization Algorithms** [paper](https://arxiv.org/abs/1707.06347).
+Start with the [presentation guide](PRESENTATION.md) for a spoken explanation, the code walkthrough and sample questions. The [revision sheet](output/pdf/Mario-PPO-Revision.pdf) is designed for printing.
 
-Talking about performance, my PPO-trained agent could complete 31/32 levels, which is much better than what I expected at the beginning. 
+## Run the demo
 
-For your information, PPO is the algorithm proposed by OpenAI and used for training OpenAI Five, which is the first AI to beat the world champions in an esports game. Specifically, The OpenAI Five dispatched a team of casters and ex-pros with MMR rankings in the 99.95th percentile of Dota 2 players in August 2018.
+From this directory, use the project environment with Python 3.12.
+
+```bash
+source .venv/bin/activate
+python gui.py
+```
+
+Choose **Existing Levels**, world **1**, stage **1**, action type **simple** and mode **test**. Use **Start** to run it. Press Q or Escape in the game window to quit. The default recording replaces `output/video_1_1.mp4`. For a separate recording, run this command instead.
+
+```bash
+python test.py --world 1 --stage 1 --output_path tmp/demo
+```
+
+For a fresh installation, use Python 3.12 with Tk support and a C++ compiler for the emulator. Run `python3.12 -m venv .venv`, activate the environment and run `python -m pip install -r requirements.txt`. The original emulator depends on NumPy 1.x and the older Gym interface. Gym may print maintenance and environment version warnings on startup.
+
+## Custom levels
+
+Open **Custom Level Editor** to load, draw and save a 32 × 15 grid. Each tile is 16 pixels square. Autosave writes to the selected path after 350 ms of inactivity, including after **New**. To preserve an existing level, turn Autosave off and save a copy under a new name before editing. Save pending changes before running with Autosave off.
+
+* **manual** uses A and D to move, W, J or Space to jump, and K to move right while jumping. Arrow key support depends on OpenCV.
+* **right** holds right for comparison.
+* **agent** loads a model paired with the exact saved JSON file.
+
+The bundled `custom_models/ppo_custom.level.json` identifies a different revision of the level from the supplied `default.json`. A mismatch warning protects against loading the wrong policy. Use a new model path when training that level.
+
+```bash
+python custom_test.py --level default.json --control manual --output tmp/manual.mp4
+python custom_train.py --level default.json --model tmp/my_model --num-steps 100000
+python custom_test.py --level default.json --model tmp/my_model --output tmp/my_run.mp4
+```
+
+Custom training starts from matching weights if available, otherwise from the selected base model, normally World 1 Stage 1. It starts with random weights if neither file is available. It saves the model and a companion `.level.json` file. Keep both with the unchanged level. The progress bar measures completed training steps. Success depends on the layout and learned policy.
+
+## Train on the original game
+
+```bash
+python train.py --world 1 --stage 1 --num_processes 2 --lr 1e-4 --save_interval 10 --saved_path tmp/training
+```
+
+The trainer starts from random weights and runs until you stop it. This command saves every ten rollouts, replacing the previous checkpoint for that level in the selected directory. Use a separate folder to preserve the supplied models. Automatic saving is off when `--save_interval` is omitted, including in the GUI. Closing the preview stops only the preview. Use Ctrl+C or the GUI Stop button to stop training.
+
+Run the regression checks from the repository root with `python -m unittest discover -s tests -v`.
+
+## Original work and results
+
+The original PPO implementation and pretrained level collection are credited to Viet Nguyen. See the [MIT license](LICENSE) and the [PPO paper](https://arxiv.org/abs/1707.06347). The original author reported completing 31 of 32 levels. There are 31 separate original level checkpoints, with no checkpoint for World 8 Stage 4. A local check using one greedy attempt per checkpoint reached the flag in 22 of 31 attempts. The [guide](PRESENTATION.md) explains the test conditions and limitations.
+
+<details>
+<summary>Original recorded examples</summary>
 
 <p align="left">
   <img src="demo/video-1-1.gif" width="200">
@@ -43,71 +91,15 @@ For your information, PPO is the algorithm proposed by OpenAI and used for train
   <i>Sample results</i>
 </p>
 
-## Motivation
-
-It has been a while since I have released my A3C implementation ([A3C code](https://github.com/uvipen/Super-mario-bros-A3C-pytorch)) for training an agent to play super mario bros. Although the trained agent could complete levels quite fast and quite well (at least faster and better than I played :sweat_smile:), it still did not totally satisfy me. The main reason is, agent trained with A3C could only complete 19/32 levels, no matter how much I fine-tuned and tested. It motivated me to look for a new approach.
-
-Before I decided to choose PPO as my next complete implementation, I had partially implemented a couple of other algorithms, including A2C and Rainbow. While the former did not show a big jump in performance, the latter is more suitable for more randomized environments/games, like ping-pong or space invaders.
-
-
-## How to use my code
-
-With my code, you can:
-
-* **Train your model** by running `python train.py`. For example: `python train.py --world 5 --stage 2 --lr 1e-4`
-* **Test your trained model** by running `python test.py`. For example: `python test.py --world 5 --stage 2`
-
-**Note**: If you got stuck at any level, try training again with different **learning rates**. You could conquer 31/32 levels like what I did, by changing only **learning rate**. Normally I set **learning rate** as **1e-3**, **1e-4** or **1e-5**. However, there are some difficult levels, including level **1-3**, in which I finally trained successfully with **learning rate** of **7e-5** after failed for 70 times.
-
-## GUI and custom level editor
-
-Activate the project virtual environment and launch the GUI:
-
-```bash
-source .venv/bin/activate
-python gui.py
-```
-
-The **Existing Levels** tab starts `test.py` or `train.py` with the selected world, stage, action type, model folder, and learning rate. The **Custom Level Editor** tab provides a 32 x 15 tile grid. Select a tile from the palette, paint the grid, then save a JSON level.
-
-The editor has an **Autosave** toggle, enabled by default. When enabled, edits are saved to the selected level path after a short pause, and **Run Agent** or **Train Custom** immediately saves the latest grid. Turn Autosave off to require an explicit **Save** action before running; unsaved changes are rejected in that mode.
-
-The **Train Custom** button shows a determinate progress bar with elapsed time and estimated remaining time. The selected training-step count determines the target; each completed PPO rollout updates the bar.
-
-To test a custom level, select the level and model file and click **Run Agent**. The control dropdown supports:
-
-- `agent`: use the selected trained PPO model
-- `right`: continuously move right
-- `manual`: use `A`/`D` or arrow keys to move, `W`, `J`, or Space to jump
-
-The custom runner uses real Mario ROM sprite crops for Mario, ground, blocks, and pipes. It uses a lightweight platformer simulation and produces `output/custom_level.mp4` by default. It does not modify the original Super Mario Bros ROM.
-
-Custom levels use an exact 32-column by 15-row tile grid. Each JSON entry is one 16×16 tile. `start` marks the player position and is not drawn as a second sprite; `goal` marks the completion column. Collision uses the full player/tile rectangle, so every visible solid tile has matching collision.
-
-The original 1-1 model is trained for the original 1-1 screen and physics, so it is not a general-purpose custom-level solver. To train a model for the selected custom level, click **Train Custom**. It initializes from the 1-1 model and saves a separate model to `custom_models/ppo_custom`. The default training run is 100,000 steps; use a smaller step count for an initial test.
-
-Custom models are paired with the exact JSON level used for training. If the level is edited, the GUI's **Train Custom** button initializes a fresh model from the base model and creates a new level/model pairing. The runner refuses to use a model whose level fingerprint does not match the selected JSON, preventing an old policy from silently stopping on a changed level.
-
-Simulation windows can be closed midway by clicking the window's close button or pressing `Q` or `Esc`.
+</details>
 
 ## Docker
 
-For being convenient, I provide Dockerfile which could be used for running training as well as test phases
+The Dockerfile installs the same Python requirements in a PyTorch CUDA image. Mount the repository at the working directory and use a virtual display for OpenCV when the container has no desktop.
 
-Assume that docker image's name is ppo. You only want to use the first gpu. You already clone this repository and cd into it.
+```bash
+docker build -t mario-ppo .
+docker run --rm -it -v "$PWD:/Super-mario-bros-PPO-pytorch" mario-ppo xvfb-run -a python test.py --output_path tmp/docker
+```
 
-Build:
-
-`sudo docker build --network=host -t ppo .`
-
-Run:
-
-`docker run --runtime=nvidia -it --rm --volume="$PWD"/../Super-mario-bros-PPO-pytorch:/Super-mario-bros-PPO-pytorch --gpus device=0 ppo`
-
-Then inside docker container, you could simply run **train.py** or **test.py** scripts as mentioned above.
-
-**Note**: There is a bug for rendering when using docker. Therefore, when you train or test by using docker, please comment line `env.render()` on script **src/process.py** for training or **test.py** for test. Then, you will not be able to see the window pop up for visualization anymore. But it is not a big problem, since the training process will still run, and the test process will end up with an output mp4 file for visualization
-
-## Why there is still level 8-4 missing?
-
-In world 4-4, 7-4 and 8-4, map consists of puzzles where the player must choose the correct the path in order to move forward. If you choose a wrong path, you have to go through path you visited again. With some hardcore setting for the environment, the first 2 levels are solved. But the last level has not been solved yet.
+Add `--gpus all` to the Docker run options on a configured NVIDIA host. The desktop demo and checks above were tested in the local Python environment. The container build was not tested here.

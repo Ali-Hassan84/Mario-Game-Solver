@@ -1,6 +1,4 @@
-# ==========================================
-# 1. SECRETS & ENVIRONMENT VARIABLES
-# ==========================================
+# Secrets & environment variables
 .env
 .env.*
 !.env.example
@@ -10,9 +8,7 @@
 secrets.json
 credentials.json
 
-# ==========================================
-# 2. OPERATING SYSTEMS
-# ==========================================
+# Operating systems
 # macOS
 .DS_Store
 .AppleDouble
@@ -33,9 +29,7 @@ $RECYCLE.BIN/
 .fuse_hidden*
 .Trash-*
 
-# ==========================================
-# 3. IDEs, EDITORS & AI ASSISTANTS
-# ==========================================
+# IDEs, editors & AI assistants
 # VS Code / Cursor / Antigravity
 .vscode/*
 !.vscode/settings.json
@@ -55,9 +49,7 @@ $RECYCLE.BIN/
 *.swn
 *.sublime-workspace
 
-# ==========================================
-# 4. PYTHON
-# ==========================================
+# Python
 # Virtual Environments
 .venv/
 venv/
@@ -94,9 +86,7 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# ==========================================
-# 5. NODE.JS & WEB
-# ==========================================
+# Node.js & web
 node_modules/
 npm-debug.log*
 yarn-debug.log*
@@ -108,9 +98,7 @@ pnpm-debug.log*
 out/
 .cache/
 
-# ==========================================
-# 6. DATABASES, LOGS & TEMP FILES
-# ==========================================
+# Databases, logs & temp files
 *.db
 *.sqlite
 *.sqlite3
